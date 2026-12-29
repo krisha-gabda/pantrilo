@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
 
 class Settings(BaseSettings):
@@ -11,13 +11,9 @@ class Settings(BaseSettings):
     # GEMINI_API_KEY: str
     GEMINI_LLM_MODEL: str = 'gemini-2.5-flash'
 
-    # Database
-    # DATABASE_URL: str
-
-    # JWT Auth
-    # JWT_SECRET_KEY: str
-    JWT_ALGORITHM: str = "HS256"
-    JWT_EXPIRY_MINUTES: int = 60 * 24
+    #  Supabase
+    SUPABASE_URL: str
+    SUPABASE_KEY: str
 
     # CORS
     ALLOWED_ORIGINS: list[str] = [
@@ -25,9 +21,11 @@ class Settings(BaseSettings):
         # Add deployment url for frontend
     ]
 
-    class Config:
-        env_file = '.env'
-        env_file_encoding = 'utf-8'
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
 
     
 @lru_cache
