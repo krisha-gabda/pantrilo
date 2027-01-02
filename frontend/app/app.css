@@ -66,6 +66,33 @@ input {
   cursor: pointer;
 }
 
+.auth-submit:disabled,
+.auth-guest:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.auth-guest-action {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  text-align: center;
+}
+
+.auth-guest-action > span {
+  color: #666;
+  font-size: 14px;
+}
+
+.auth-guest {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+  cursor: pointer;
+}
+
 .auth-switch {
   margin: 20px 0 0;
   text-align: center;

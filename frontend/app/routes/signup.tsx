@@ -3,14 +3,20 @@ import { useNavigate } from "react-router";
 import type { FormEvent } from "react";
 import { AuthPage } from "../components/auth-page";
 import { useSupabaseSession } from "../hooks/use-supabase-session";
-import { getErrorMessage, getSupabaseClient } from "../lib/supabase";
+import {
+  getErrorMessage,
+  getSupabaseClient,
+  signInAsGuest,
+} from "../lib/supabase";
 
 export default function Signup() {
   const navigate = useNavigate();
   const { session, isLoading, error: sessionError } = useSupabaseSession();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState<"credentials" | "guest" | null>(
+    null,
+  );
 
   useEffect(() => {
     if (session) {
@@ -22,7 +28,7 @@ export default function Signup() {
     event.preventDefault();
     setError(null);
     setNotice(null);
-    setIsSubmitting(true);
+    setSubmitting("credentials");
 
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name")).trim();
@@ -50,7 +56,22 @@ export default function Signup() {
     } catch (authError) {
       setError(getErrorMessage(authError));
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(null);
+    }
+  }
+
+  async function handleGuestSignIn() {
+    setError(null);
+    setNotice(null);
+    setSubmitting("guest");
+
+    try {
+      await signInAsGuest();
+      navigate("/home", { replace: true });
+    } catch (authError) {
+      setError(getErrorMessage(authError));
+    } finally {
+      setSubmitting(null);
     }
   }
 
@@ -105,12 +126,25 @@ export default function Signup() {
             </div>
             <button
               className="auth-submit"
-              disabled={isSubmitting}
+              disabled={submitting !== null}
               type="submit"
             >
-              {isSubmitting ? "Creating account..." : "Create account"}
+              {submitting === "credentials"
+                ? "Creating account..."
+                : "Create account"}
             </button>
           </form>
+          <div className="auth-guest-action">
+            <span>or</span>
+            <button
+              className="auth-guest"
+              disabled={submitting !== null}
+              onClick={handleGuestSignIn}
+              type="button"
+            >
+              {submitting === "guest" ? "Signing in as guest..." : "Continue as guest"}
+            </button>
+          </div>
         </>
       )}
     </AuthPage>

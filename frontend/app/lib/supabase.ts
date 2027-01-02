@@ -23,6 +23,19 @@ export function getSupabaseClient(): SupabaseClient {
   return supabase;
 }
 
+export async function signInAsGuest() {
+  const { data, error } = await getSupabaseClient().auth.signInAnonymously();
+
+  if (error) {
+    throw error;
+  }
+  if (!data.session) {
+    throw new Error("Guest sign in did not return a session. Please try again.");
+  }
+
+  return data.session;
+}
+
 export function getErrorMessage(error: unknown): string {
   return error instanceof Error
     ? error.message

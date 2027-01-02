@@ -3,13 +3,19 @@ import { useNavigate } from "react-router";
 import type { FormEvent } from "react";
 import { AuthPage } from "../components/auth-page";
 import { useSupabaseSession } from "../hooks/use-supabase-session";
-import { getErrorMessage, getSupabaseClient } from "../lib/supabase";
+import {
+  getErrorMessage,
+  getSupabaseClient,
+  signInAsGuest,
+} from "../lib/supabase";
 
 export default function Login() {
   const navigate = useNavigate();
   const { session, isLoading, error: sessionError } = useSupabaseSession();
   const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState<"credentials" | "guest" | null>(
+    null,
+  );
 
   useEffect(() => {
     if (session) {
@@ -20,7 +26,7 @@ export default function Login() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    setIsSubmitting(true);
+    setSubmitting("credentials");
 
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email")).trim();
@@ -40,7 +46,21 @@ export default function Login() {
     } catch (authError) {
       setError(getErrorMessage(authError));
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(null);
+    }
+  }
+
+  async function handleGuestSignIn() {
+    setError(null);
+    setSubmitting("guest");
+
+    try {
+      await signInAsGuest();
+      navigate("/home", { replace: true });
+    } catch (authError) {
+      setError(getErrorMessage(authError));
+    } finally {
+      setSubmitting(null);
     }
   }
 
@@ -59,31 +79,46 @@ export default function Login() {
           {(error || sessionError) && <p role="alert">{error || sessionError}</p>}
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="form-field">
-              <label htmlFor="login-email">Email address</label>
-              <input
-                autoComplete="email"
-                id="login-email"
-                name="email"
-                placeholder="you@example.com"
-                required
-                type="email"
-              />
+          <label htmlFor="login-email">Email address</label>
+          <input
+            autoComplete="email"
+            id="login-email"
+            name="email"
+            placeholder="you@example.com"
+            required
+            type="email"
+          />
             </div>
             <div className="form-field">
-              <label htmlFor="login-password">Password</label>
-              <input
-                autoComplete="current-password"
-                id="login-password"
-                name="password"
-                placeholder="Enter your password"
-                required
-                type="password"
-              />
+          <label htmlFor="login-password">Password</label>
+          <input
+            autoComplete="current-password"
+            id="login-password"
+            name="password"
+            placeholder="Enter your password"
+            required
+            type="password"
+          />
             </div>
-            <button className="auth-submit" disabled={isSubmitting} type="submit">
-              {isSubmitting ? "Signing in..." : "Sign in"}
+            <button
+          className="auth-submit"
+          disabled={submitting !== null}
+          type="submit"
+            >
+          {submitting === "credentials" ? "Signing in..." : "Sign in"}
             </button>
           </form>
+          <div className="auth-guest-action">
+            <span>or</span>
+            <button
+          className="auth-guest"
+          disabled={submitting !== null}
+          onClick={handleGuestSignIn}
+          type="button"
+            >
+          {submitting === "guest" ? "Signing in as guest..." : "Continue as guest"}
+            </button>
+          </div>
         </>
       )}
     </AuthPage>
